@@ -2,7 +2,25 @@ import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import type { ApiResponse, Role } from '../types/api';
 
 const TOKEN_KEY = 'stayfinder_access_token';
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+
+function resolveApiBaseUrl(): string {
+  const raw = (
+    import.meta.env.VITE_API_BASE_URL ||
+    ''
+  ).trim();
+
+  if (!raw) {
+    return '/api/v1';
+  }
+
+  const normalized = raw.replace(/\/+$/, '');
+  if (normalized.endsWith('/api/v1')) {
+    return normalized;
+  }
+  return `${normalized}/api/v1`;
+}
+
+const API_BASE_URL = resolveApiBaseUrl();
 
 export function getStoredToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
